@@ -7,8 +7,6 @@ import { existsSync } from "node:fs"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
-import { hashSync } from "bcrypt"
-
 import type { EasiarrConfig } from "~/config/schema"
 import { debugLog } from "~/utils/debug"
 
@@ -100,15 +98,16 @@ http:
 
 /**
  * Generate htpasswd-compatible hash for basic auth
- * Uses bcrypt for secure password hashing (Traefik supports bcrypt format)
+ * Uses Bun's built-in bcrypt implementation (Traefik supports bcrypt format)
  * Format: $2b$... (bcrypt hash compatible with htpasswd)
  */
-function generateHtpasswdHash(password: string): string {
+export function generateHtpasswdHash(password: string): string {
   // Use bcrypt with cost factor 10 (standard security level)
-  const hash = hashSync(password, 10)
-  // Traefik expects bcrypt hashes with $2y$ prefix (PHP-compatible)
-  // Node's bcrypt uses $2b$, which Traefik also accepts
-  return hash
+  // Traefik accepts $2b$ bcrypt hashes as well as PHP-style $2y$
+  return Bun.password.hashSync(password, {
+    algorithm: "bcrypt",
+    cost: 10,
+  })
 }
 
 /**
