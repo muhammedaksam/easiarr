@@ -53,7 +53,7 @@ bun run start
 
 ## Requirements
 
-- [Bun](https://bun.sh/) >= 1.0
+- [Bun](https://bun.sh/) >= 1.3.14
 - [Docker](https://www.docker.com/) with Docker Compose v2
 
 ## Supported Applications (52 apps across 10 categories)
